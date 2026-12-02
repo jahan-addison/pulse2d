@@ -48,7 +48,7 @@ cpmaddpackage("gh:boost-ext/sml#v1.2.0")
 if(NOT CMAKE_CROSSCOMPILING)
   cpmaddpackage("gh:StableCoder/cmake-scripts#24.04.1")
   cpmaddpackage("gh:TheLartians/PackageProject.cmake@1.8.0")
-  cpmaddpackage("gh:doctest/doctest@2.4.12")
+  cpmaddpackage("gh:doctest/doctest@2.5.3")
 
   include(${cmake-scripts_SOURCE_DIR}/tools.cmake)
 
