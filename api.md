@@ -227,7 +227,7 @@ Declares a hardware-deferred type for late initialization. Used internally. You 
 PULSE2D_START_PULSE();
 ```
 
-Declares the two function pointers that control scene dispatch: `pending_transition` and `active_scene_fn`. In addition, it also exposes the runtime namespace. Place this at file scope, once per game.
+Declares the two function pointers that control scene dispatch: `pending_transition` and `active_scene_fn`. It also exposes the runtime namespace. Place this at file scope, once per game.
 
 **Scope:** `global`
 
@@ -291,7 +291,7 @@ PULSE_ON_GAMELOOP() {
 
 ### Scenes
 
-Scenes are the organizational unit for game levels, menus, and states. Each scene has its own pools of bodies, sprites, joints, and animations.
+Scenes are the organizational unit for game levels, menus, and states. Each scene has pools of bodies, sprites, joints, and animations.
 
 ---
 
@@ -630,7 +630,7 @@ if (SEESAW_DIRECTION_IS_LEFT() || SEESAW_DIRECTION_IS_RIGHT()) {
 
 ### Animation (DSL)
 
-The DSL provides compile-time animation blueprints and persistent animator instances. These are the _definition_ side; the _playback_ side is on the Runtime (see [Animations (Runtime)](runtime.md#animations-runtime)).
+The DSL provides compile-time animation blueprints and persistent animator instances. These are the _definition_ side, and the _playback_ side is on the Runtime (see [Animations (Runtime)](#animations-runtime)).
 
 
 Note that you can use the [animation2header](/tools/animation2header) tool to build an animation sheet.
@@ -1650,7 +1650,7 @@ my_game.render_pool("lasers", [&](pulse2d_body* laser) {
 
 Runtime gamepad methods apply movement profiles to a named body using the current gamepad state. Three profiles cover most 2D game genres.
 
-Static bodies (walls, floors, platforms) registered with `set_static_body` interact correctly with all three profiles - the controlled or dynamic body will collide and stop against them without tunnelling or passing through:
+Static bodies (walls, floors, platforms) registered with `set_static_body` interact correctly with all three profiles - the controlled or dynamic body will collide and stop against them without tunneling or passing through:
 
 ```cpp
 PULSE_ON_GAMESCENE_START(Level_One) {
@@ -1795,7 +1795,7 @@ game.play_sfx2(AudioSampleExplosion);     // channel 2
 void enable_audio();
 ```
 
-Allocate audio memory and start the SGTL5000 codec over I2C. This must be the first audio call. Call it once in `PULSE_ON_GAMESTART` after `init()`. Skip it if no audio shield is attached to the board.
+Allocates audio memory and starts the SGTL5000 codec over I2C. This must be the first audio call. Call it once in `PULSE_ON_GAMESTART` after `init()`. Skip it if no audio shield is attached to the board.
 
 **Scope:** `PULSE_ON_GAMESTART` (after `init`)
 
@@ -1807,7 +1807,7 @@ Allocate audio memory and start the SGTL5000 codec over I2C. This must be the fi
 void play_music(unsigned int const* data);
 ```
 
-Start playing a looping music track. Restarts automatically each frame via `tick_audio()`. Interrupts any music currently playing.
+Starts playing a looping music track. Restarts automatically each frame via `tick_audio()`. Interrupts any music currently playing.
 
 **Scope:** `PULSE_ON_GAMESCENE_START` or `PULSE_ON_GAMESCENE`
 
@@ -1819,7 +1819,7 @@ Start playing a looping music track. Restarts automatically each frame via `tick
 void stop_music();
 ```
 
-Stop the current music track. Clears the loop pointer so `tick_audio()` will not restart it.
+Stops the current music track. Clears the loop pointer so `tick_audio()` will not restart it.
 
 **Scope:** `PULSE_ON_GAMESCENE`
 
@@ -1831,7 +1831,7 @@ Stop the current music track. Clears the loop pointer so `tick_audio()` will not
 void play_sfx(unsigned int const* data);
 ```
 
-Play a one-shot SFX clip on mixer channel 1. Interrupts any clip currently playing on this channel. Use for your primary event sound (laser fire, menu confirm, etc.).
+Plays a one-shot SFX clip on mixer channel 1. Interrupts any clip currently playing on this channel. Use for your primary event sound (laser fire, menu confirm, etc.).
 
 **Scope:** `PULSE_ON_GAMESCENE`
 
@@ -1843,7 +1843,7 @@ Play a one-shot SFX clip on mixer channel 1. Interrupts any clip currently playi
 void play_sfx2(unsigned int const* data);
 ```
 
-Play a one-shot SFX clip on mixer channel 2. Runs independently of `play_sfx` so both channels can play at the same time without interrupting each other. Use for a secondary event sound (explosions, enemy hits, pickups) that may overlap with channel 1.
+Plays a one-shot SFX clip on mixer channel 2. Runs independently of `play_sfx` so both channels can play at the same time without interrupting each other. Use for a secondary event sound (explosions, enemy hits, pickups) that may overlap with channel 1.
 
 **Scope:** `PULSE_ON_GAMESCENE`
 
@@ -1855,7 +1855,7 @@ Play a one-shot SFX clip on mixer channel 2. Runs independently of `play_sfx` so
 void tick_audio();
 ```
 
-Advance the audio engine one frame. Restarts looping music if it has finished. Call once per frame in `PULSE_ON_GAMESCENE`, typically alongside `tick_vfx()`.
+Advances the audio engine one frame. Restarts looping music if it has finished. Call once per frame in `PULSE_ON_GAMESCENE`, typically alongside `tick_vfx()`.
 
 **Scope:** `PULSE_ON_GAMESCENE`
 
@@ -1867,7 +1867,7 @@ Advance the audio engine one frame. Restarts looping music if it has finished. C
 void set_volume(float v);
 ```
 
-Set the master output volume for both music and SFX. Range is 0.0 (silent) to 1.0 (full). Default is 0.5.
+Sets the master output volume for both music and SFX. Range is 0.0 (silent) to 1.0 (full). Default is 0.5.
 
 **Scope:** `PULSE_ON_GAMESCENE_START` or `PULSE_ON_GAMESCENE`
 
@@ -1875,7 +1875,7 @@ Set the master output volume for both music and SFX. Range is 0.0 (silent) to 1.
 
 ## Levels
 
-Level-specific code lives in a dedicated namespace in its own header. The namespace owns a `State` struct, all mutable level variables, and `PULSE_SCENE_FN` functions for startup and the per-frame tick. The main game translation unit includes the header and wires the functions into `PULSE_ON_GAMESCENE_START` / `PULSE_ON_GAMESCENE`.
+Level-specific code lives in a dedicated namespace in a separate header. The namespace owns a `State` struct, all mutable level variables, and `PULSE_SCENE_FN` functions for startup and the per-frame tick. The main game translation unit includes the header and wires the functions into `PULSE_ON_GAMESCENE_START` / `PULSE_ON_GAMESCENE`.
 
 This pattern keeps level code self-contained, avoids translation unit-global sprawl, and lets the compiler enforce that level functions are only called with a valid scene type.
 

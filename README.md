@@ -49,12 +49,12 @@ This installs the Teensy core, libraries, and linker scripts into your local Ard
 
 Game development in Pulse2D is organized into two layers:
 
-* **Internal DSL** - macros for the game's structural skeleton: type aliases, lifecycle hooks (`PULSE_ON_GAMESTART`, `PULSE_ON_GAMESCENE`), scene declarations, animation blueprints, and debug helpers.
+- **Internal DSL** - macros for the game's structural skeleton: type aliases, lifecycle hooks (`PULSE_ON_GAMESTART`, `PULSE_ON_GAMESCENE`), scene declarations, animation blueprints, and debug helpers.
 
-* **Core API** - the `Runtime<Scenes...>` struct, which owns the engine, physics world, and active scene. All game actions (draw, spawn, collide, animate, etc.) are methods on this struct.
+- **Core API** - the `Runtime<Scenes...>` struct, which owns the engine, physics world, and active scene. All game actions (draw, spawn, collide, animate, etc.) are methods on this struct.
 
-* 📖 [See the full API reference here](api.md)
-* 📖 [Platform and memory guide](platform.md)
+- 📖 [See the full API reference here](api.md)
+- 📖 [Platform and memory guide](platform.md)
 
 A game that demonstrates most features:
 
@@ -220,7 +220,7 @@ PULSE_ON_GAMELOOP()
 - Kinematic pools - pre-allocated object pools for bullets, particles, powerups
 - Parallax backgrounds - multi-layer scrolling backgrounds from flash memory
 - Gamepad profiles - arcade (instant), momentum (acceleration), and friction movement
-- Entity state machines - `Entity_Controller<SM, Data, Config>` wraps `boost/sml` for enemies, pickups, and any object with lifecycle behaviour
+- Entity state machines - `Entity_Controller<SM, Data, Config>` wraps `boost/sml` for enemies, pickups, and any object with lifecycle behavior
 - [Debug tools](/platform.md) - stack usage tracking and ETL error reporting
 
 See [api.md](api.md) for the complete reference with detailed examples.
@@ -344,8 +344,6 @@ target_link_libraries(my_game PRIVATE pulse2d::pulse2d)
 
 ---
 
-### Build:
-
 ### Host (tests)
 
 ```bash
@@ -370,9 +368,9 @@ make -f Makefile.teensy ldscript                # print the linker script memory
 
 ---
 
-### Build your own game
+### Building a game
 
-Set three variables and include `Makefile.teensy` from your own Makefile:
+Set three variables and include `Makefile.teensy` from your Makefile:
 
 ```makefile
 # my_game/Makefile
@@ -392,12 +390,13 @@ make flash
 
 `TEENSY_HW` is auto-detected from the Arduino package directory, see [Makefile.teensy](Makefile.teensy) for all configurable variables.
 
-#### Note: Check the [tools](#tools) section for additional asset and debugging tools during game development:
+**Note**: The debugging [tools](#tools) are also make targets in your game directory:
 
 ```bash
 make asm
 make sections
 make sections SECTIONS_ALL=1
+make bss_symbols
 make ldscript
 ```
 
@@ -423,7 +422,7 @@ Python tools for converting PNG assets are in `tools/`. The first three require 
 
   Generates `bg_1_width`, `bg_1_height`, and `bg_1[320 * 240]`.
 
-- `animation2header` - converts multiple PNGs to a C header containing a contiguous RGB565 pixel array for use as a spritesheet. Pass frames in order; the array is laid out sequentially.
+- `animation2header` - converts multiple PNGs to a C header containing a contiguous RGB565 pixel array for use as a spritesheet. Pass frames in order, and the array is laid out sequentially.
 
   ```bash
   tools/animation2header include/laser-anim.h laser_anim 54 32 laser-sprite1.png laser-sprite2.png laser-sprite3.png
@@ -431,7 +430,7 @@ Python tools for converting PNG assets are in `tools/`. The first three require 
 
   Generates `laser_anim_width`, `laser_anim_height`, and `laser_anim[54 * 32 * 3]`.
 
-- `imghelper` - validates `.bin` sprite files produced by `png2bin`. Checks declared dimensions, pixel count against `MAX_SPRITE_PIXELS` (96×96 = 9,216 pixels), and whether the file size matches the header. Accepts one or more files or a directory; exits 1 on failure.
+- `imghelper` - validates `.bin` sprite files produced by `png2bin`. Checks declared dimensions, pixel count against `MAX_SPRITE_PIXELS` (96×96 = 9,216 pixels), and whether the file size matches the header. Accepts one or more files or a directory, and exits 1 on failure.
 
   ```bash
   tools/imghelper sprite.bin
@@ -440,36 +439,13 @@ Python tools for converting PNG assets are in `tools/`. The first three require 
 
 ## Debug
 
-Debugging tools:
+The memory and boot tools are in the [platform guide](platform.md):
 
-- `sections` - parses a compiled ELF and prints every allocatable section grouped by memory region (FLASH, DTCM, RAM, ERAM, ITCM), with VMA, LMA, size in bytes, and load type (FLASH-ONLY, LOAD, or NOLOAD). Each region header shows total capacity and bytes / KiB in use. Regions that exceed their recommended static limit are printed in red with a warning line at the top.
+- [`sections`](platform.md#the-sections-tool) - every allocatable section of the ELF, grouped by memory region, with regions over their limit in red
+- [`bss_symbols`](platform.md#the-bss_symbols-tool) - uninitialized variables by size, with warnings near the DTCM limit
+- [`ldscript`](platform.md#the-ldscript-tool) - the linker script's memory regions, and which region each section goes to
 
-  ```bash
-  tools/sections build-teensy/asterisk.elf
-  tools/sections build-teensy/asterisk.elf --all        # include sections < 64 bytes
-  tools/sections build-teensy/asterisk.elf --min-bytes 1024
-  # or via make:
-  make sections
-  make sections SECTIONS_ALL=1
-  ```
-
-  Run this after any build that changes pool sizes or static data. The linker only rejects when a region is fully exhausted - `sections` lets you catch pressure before it becomes a crash.
-
-<img width="1266" height="854" alt="image" src="https://github.com/user-attachments/assets/458971e1-0fbf-47d1-9afe-db388e86afc5" />
-
-
----
-
-- `ldscript` - parses `imxrt1062_t41.ld` from the active Teensyduino install and prints the MEMORY region table and the output section -> region map. The fastest way to answer "which section attribute keeps this array in flash?" without reading the raw linker script.
-
-  ```bash
-  tools/ldscript
-  tools/ldscript --ld /path/to/imxrt1062_t41.ld   # explicit path
-  # or via make:
-  make ldscript
-  ```
-
-![img](/images/tool-ldscript.png)
+Run `make sections` after any build that changes pool sizes or static data. The linker only rejects a region when it is fully exhausted - `sections` catches the pressure before it becomes a crash.
 
 ## Dependencies
 

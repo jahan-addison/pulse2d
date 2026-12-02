@@ -9,12 +9,12 @@ Box2D-lite is a minimal rigid-body physics engine originally written by Erin Cat
 - **No heap allocation** - `std::vector`, `std::map`, and native arrays replaced with `etl::vector`, `etl::map`, and `etl::array`. Pool sizes are set at compile time via constants in `pulse2d/config.h`. The key ones for the physics system are:
   - `MAX_PHYSICS_BODIES` (64) - capacity of the bodies vector
   - `MAX_PHYSICS_JOINTS` (32) - capacity of the joints vector
-  - `MAX_ARBITER_PAIRS` (64) - capacity of the arbiter map; separate from body count. Worst-case is n*(n-1)/2 pairs; in practice a small fraction are touching at once
+  - `MAX_ARBITER_PAIRS` (64) - capacity of the arbiter map; separate from body count. Worst-case is n*(n-1)/2 pairs, but in practice a small fraction are touching at once
   - `MAX_CONTACT_POINTS` (2) - contacts per arbiter. `collide()` returns at most 2: the clip pipeline writes into `ClipVertex[2]` and iterates `for i < 2`
 - **`float`** - all types narrowed from `double` to `float` for the FPv5-D16 hard-float unit.
 - **Full-dimension `width`** - original `Body` stored half-extents in `h`. This fork stores full width and height in `width`. `collide.cc` computes half-extents internally as `h = 0.5 * width`.
 - **`Body::set_motion()`** - original `Body::Set(Vec2, float)` renamed to `set_motion()`. A zero-argument overload computes `inv_mass`, `I`, and `inv_i` from the current `mass` and `width` without resetting position or velocity.
-- **Body descriptor pattern** - `Body_Descriptor` struct with designated initializers; `Body::set(Body_Descriptor)` applies it field by field. Used by the Core API (`my_game.set_static_body()`, `my_game.set_dynamic_body()`, etc.).
+- **Body descriptor pattern** - `Body_Descriptor` struct with designated initializers. `Body::set(Body_Descriptor)` applies it field by field. Used by the Core API (`my_game.set_static_body()`, `my_game.set_dynamic_body()`, etc.).
 - **`World::remove(Body*)`** - removes a single body and erases all arbiter entries referencing it. Without the cleanup, stale contacts accumulate until the map fills. Used by kinematic pools to despawn projectiles.
 - **`Body::is_sensor`** - non-solid trigger zone. Overlaps are recorded in `world.arbiters` but no impulse is applied. Sensor pairs are skipped in `pre_step()` to avoid a divide-by-zero when both bodies have `inv_mass == 0`. See [Sensors](#sensors).
 - **Two-stage broad phase** - the original `broad_phase()` ran the full SAT on every pair. The replacement partitions into pure-static and active sets, pre-computes AABB half-extents in O(n), and rejects non-adjacent pairs before SAT. See [Broad phase](#broad-phase).
@@ -139,7 +139,7 @@ world.add(&hinge);
 
 Two parameters control the feel of the constraint:
 
-- `bias_factor`: How aggressively drift is corrected each step (0–1) - higher = stiffer
+- `bias_factor`: How aggressively drift is corrected each step (0 to 1) - higher = stiffer
 - `softness`: Adds spring-like give, `0.0` = rigid - increase slightly if the joint feels too stiff
 
 ```cpp
@@ -176,7 +176,7 @@ half_extent_x = hx|cosθ| + hy|sinθ|
 half_extent_y = hx|sinθ| + hy|cosθ|
 ```
 
-No false negatives; false positives fall through to the SAT.
+No false negatives, and a false positive falls through to the SAT.
 
 **Stage 2 - narrow phase (SAT)**
 

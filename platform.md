@@ -7,7 +7,7 @@
 The i.MX RT1062 has five usable memory regions. The Teensyduino linker script assigns each output section to one of them.
 
 - **ITCM** (512 KB, zero-wait) - code (`.text`)
-- **DTCM** (512 KB, zero-wait) - stack, `.data`, `.bss`; this is the region to watch
+- **DTCM** (512 KB, zero-wait) - stack, `.data`, and `.bss`, the region to watch
 - **OCRAM** (512 KB, single-cycle) - DMA buffers (`PULSE2D_EXTMEM`)
 - **FLASH** (8 MB, cached) - read-only data (`PULSE2D_FLASHMEM`) and overflow code
 - **PSRAM** (8 MB, slower) - extended memory
@@ -16,7 +16,7 @@ The DTCM budget for `.data` + `.bss` is about 380 KB. Below that, SdFat's FIFO_S
 
 ### The 32 KB block trap
 
-ITCM and DTCM are not independently sized. They share a single 512 KB RAM1 pool, and the hardware allocates it in **32 KB blocks**. The Teensyduino linker adds their byte counts and checks whether the sum fits within 512 KB - it does not round. The result is a class of silent overflow the linker cannot see.
+ITCM and DTCM are not independently sized. They share a single 512 KB RAM1 pool, and the hardware allocates it in **32 KB blocks**. The Teensyduino linker adds their byte counts and checks whether the sum fits within 512 KB - it does not round, so the linker misses the overflow.
 
 Say the build produces 230 KB of ITCM code and 276 KB of DTCM data. The sum is 506 KB - well under the 512 KB limit, so the linker reports success and the binary flashes cleanly. The hardware then allocates memory in 32 KB blocks:
 
@@ -24,9 +24,9 @@ Say the build produces 230 KB of ITCM code and 276 KB of DTCM data. The sum is 5
 - DTCM: ⌈276 / 32⌉ = **9 blocks = 288 KB**
 - Total: **17 blocks = 544 KB > 512 KB**
 
-The hardware silently truncates the overflow. At boot, the startup code tries to zero-initialise `.bss` and copy `.data`, writing into addresses that are no longer mapped. The Teensy hard faults before `Serial.begin()` ever runs. The symptom is indistinguishable from a static initialisation crash: the USB device never enumerates and the serial port never appears.
+The hardware silently truncates the overflow. At boot, the startup code tries to zero-initialize `.bss` and copy `.data`, writing into addresses that are no longer mapped. The Teensy hard faults before `Serial.begin()` runs, so it looks like a static initialization crash: the USB device never enumerates and the serial port never appears.
 
-**The fix**: move large global objects from DTCM to OCRAM. `PULSE_INIT_GAME` places the game Runtime in `PULSE2D_EXTMEM` (OCRAM) for exactly this reason. If you add large scene state or pools and the Teensy stops booting, this is the first thing to check.
+**The fix**: move large global objects from DTCM to OCRAM. `PULSE_INIT_GAME` places the game Runtime in `PULSE2D_EXTMEM` (OCRAM) for this reason. If you add large scene state or pools and the Teensy stops booting, this is the first thing to check.
 
 ---
 
@@ -106,7 +106,7 @@ PULSE2D_EXTMEM static uint16_t framebuffer[320 * 240];
 
 ## The `sections` tool
 
-Parses the compiled ELF and prints every allocatable section grouped by memory region, with VMA, LMA, size in bytes, and whether it loads from flash or is zero-initialised. Each region header shows total capacity and bytes used. Regions that exceed their recommended limit are printed in red.
+Parses the compiled ELF and prints every allocatable section grouped by memory region, with VMA, LMA, size in bytes, and whether it loads from flash or is zero-initialized. Each region header shows total capacity and bytes used. Regions that exceed their recommended limit are printed in red.
 
 ```bash
 tools/sections build-teensy/my_game.elf
@@ -125,7 +125,7 @@ make sections SECTIONS_ALL=1
 
 ## The `bss_symbols` tool
 
-Runs `arm-none-eabi-nm` against the compiled ELF and prints every uninitialized variable sorted by size, with color-coded warnings for variables and totals that approach the DTCM limit. It is the fastest way to answer "what is actually eating my `.bss`?"
+Runs `arm-none-eabi-nm` against the compiled ELF and prints every uninitialized variable sorted by size, with color-coded warnings for variables and totals that approach the DTCM limit. Use it to find what is taking up `.bss`.
 
 ```bash
 make bss_symbols
@@ -178,7 +178,7 @@ To block until a host connects before continuing:
 PULSE_POLL_SERIAL_CONNECTION();
 ```
 
-`PULSE2D_DEBUG_SERIAL(fmt, ...)` wraps `Serial.printf` and is gated on the `DEBUG` build flag - compiles to nothing in release. `PULSE2D_ERROR_SERIAL(fmt, ...)` is always-on; use it for conditions that are always bugs (null body, missing sprite), not for gameplay events.
+`PULSE2D_DEBUG_SERIAL(fmt, ...)` wraps `Serial.printf` and is gated on the `DEBUG` build flag - compiles to nothing in release. `PULSE2D_ERROR_SERIAL(fmt, ...)` is always on, for conditions that are always bugs (null body, missing sprite), not for gameplay events.
 
 ---
 
@@ -186,9 +186,9 @@ PULSE_POLL_SERIAL_CONNECTION();
 
 ### Serial output never appears
 
-Almost always a DTCM overflow - but `.bss` overflow on Teensy is a **silent killer**. The linker sums ITCM and DTCM in bytes and reports success as long as the total is under 512 KB. The hardware then rounds each region up to the nearest 32 KB block boundary. If the rounded total exceeds 512 KB, the startup code writes into unmapped RAM during `.bss` zero-initialisation, the Teensy hard faults, and the USB device never enumerates. There is no linker error. There is no serial output. The board appears completely dead.
+Almost always a DTCM overflow. The linker sums ITCM and DTCM in bytes, but the hardware rounds each up to a 32 KB block, so `.bss` can overflow with no linker error - see [The 32 KB block trap](#the-32-kb-block-trap). The board appears dead, with no serial output.
 
-Run `make bss_symbols` and look for large variables at DTCM addresses (`0x200xxxxx`). If any are unexpectedly large, move them to `PULSE2D_EXTMEM` or reduce their static size. Then run `make sections` to confirm the DTCM row is well under the limit. See the 32 KB block trap section above for the exact arithmetic.
+Run `make bss_symbols` and look for large variables at DTCM addresses (`0x200xxxxx`). If any are unexpectedly large, move them to `PULSE2D_EXTMEM` or reduce their static size. Then run `make sections` to confirm the DTCM row is well under the limit.
 
 ### Crash or hang after a few frames
 
@@ -210,7 +210,7 @@ ETL fires on out-of-bounds access, full-container insertions, and similar violat
 
 Below are the most common triggers:
 
-- Insufficient scene sizing: If you spawn 3 bodies or 3 loaded sprites, but your scene is sized as `PULSE_DEFINE_SCENE(Level_One, 2, 2)`, the game will crash. Enable `PULSE_POLL_SERIAL_CONNECTION()` that provides helpful body and sprite spawn count details to ensure the number is correct.
+- Insufficient scene sizing: If you spawn 3 bodies or 3 loaded sprites, but your scene is sized as `PULSE_DEFINE_SCENE(Level_One, 2, 2)`, the game will crash. In a `DEBUG` build, `PULSE_POLL_SERIAL_CONNECTION()` shows serial output from the first line, where each sprite prints as it is registered, to check against the scene sizes.
 - Cached pointer across a scene transition: `PULSE_SET_SCENE` calls `emplace<scene>()`, which destroys the old scene and default-constructs a fresh one. Any `pulse2d_body*` held from the previous scene is immediately a dangling pointer. Use `PULSE_DEFER_SCENE` from tick callbacks so the transition fires after the full tick completes, and never store a body pointer that outlives the scene that owns it.
 - Access before registration: Bodies and sprites are not registered until `PULSE_ON_GAMESCENE_START` runs. A name lookup that fires before registration (for example, in a constructor or a tick that somehow executes before start) is an OOB access against an empty map.
 
@@ -218,7 +218,7 @@ Below are the most common triggers:
 
 ## The `ldscript` tool
 
-Parses `imxrt1062_t41.ld` from the active Teensyduino install and prints the MEMORY region table and the output section -> region map. The fastest way to answer "which attribute keeps this array in flash?" without reading the raw linker script.
+Parses `imxrt1062_t41.ld` from the active Teensyduino install and prints the MEMORY region table and the output section -> region map. Use it to find which attribute keeps an array in flash, without reading the linker script.
 
 ```bash
 tools/ldscript
@@ -256,11 +256,11 @@ Targets the SGTL5000 codec over I2S. Three independent `AudioPlayMemory` channel
 
 ## Physics
 
-A port of [box2d-lite](https://github.com/erincatto/box2d-lite) adapted for fixed-size allocation, single-precision float, and a two-stage AABB broad phase. See the [physics readme](pulse2d/graphics/readme.md) for details.
+See the [physics readme](pulse2d/graphics/readme.md).
 
 ## Renderer
 
-The rendering pipeline on the full-screen RGB565 framebuffer
+The renderer draws each frame to a full-screen RGB565 framebuffer.
 
 ## Gamepad
 
