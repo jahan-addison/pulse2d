@@ -1,3 +1,17 @@
+## [1.1.5] - 2026-12-02
+
+- fix: cmake-scripts to 24.04.1C
+
+- chore: documentation and demos
+- chore: documentation improvements
+- chore: update CHANGELOG.md for v1.1.4
+
+- build: doctest 2.5.3, since gcc 15's libstdc++ warns on <ciso646> in c++20
+- docs: documentation improvements
+- docs: move blog series links to jahans.blog
+- docs: update documentation
+- docs: mkdocs site, theme, logo, and S3 deploy workflow
+- Merge pull request #6 from jahan-addison/chore/changelog-v1.1.4
 ## [1.1.4] - 2026-07-12
 
 - fix(renderer): k_glcd_cell_h  -> 8 for full descender rows; fix draw_text_centered per-char advance truncation
