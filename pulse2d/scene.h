@@ -251,9 +251,9 @@ class Pulse2d_Scene_Kinematic_Object
             obj->velocity = { vx, vy };
 
 #if defined(PULSE2D_TEENSY)
-            world->get()->add(obj);
+            world->get()->add(*obj);
 #else
-            world->add(obj);
+            world->add(*obj);
 #endif
             active_list_.emplace_back(obj);
         }
@@ -271,9 +271,9 @@ class Pulse2d_Scene_Kinematic_Object
         if (it != active_list_.end()) {
             // O(1) swap-and-pop
 #if defined(PULSE2D_TEENSY)
-            world->get()->remove(obj);
+            world->get()->remove(*obj);
 #else
-            world->remove(obj);
+            world->remove(*obj);
 #endif
 
             std::iter_swap(it, active_list_.end() - 1);
@@ -391,7 +391,7 @@ struct Pulse2d_Scene_Base : detail::scene_base
     Pulse2d_Scene_Base() = default;
 
     etl::array<pulse2d::graphics::Body, T_Body> bodies;
-    etl::array<pulse2d::graphics::Joint, T_Joint> joints;
+    etl::vector<pulse2d::graphics::Joint, (T_Joint > 0 ? T_Joint : 1)> joints;
     etl::array<pulse2d::Sprite, T_Sprite> sprites;
     etl::array<pulse2d::Sprite, MAX_EMBEDDED_SPRITES> embedded_sprites;
 

@@ -63,6 +63,7 @@
  *
  ****************************************************************************/
 
+#include <algorithm>
 #include <concepts>
 #include <etl/array.h>
 #include <etl/error_handler.h>
@@ -77,6 +78,7 @@
 #include <pulse2d/sprite.h>
 #include <pulse2d/storage.h>
 #include <pulse2d/util.h>
+#include <utility>
 #include <variant>
 
 /////////////////////////////
@@ -96,6 +98,42 @@ struct Runtime
 
     pulse2d::Static_Inplace_T<pulse2d::Pulse2d> engine;
     pulse2d::Static_Inplace_T<pulse2d::graphics::World> world;
+
+    // contacts already passed to a collision action this tick
+    etl::vector<std::pair<thud::Body*, thud::Body*>, MAX_ARBITER_PAIRS> handled;
+
+    /**
+     * @brief
+     * Check if a contact was already passed to a collision action this tick
+     */
+    bool is_handled(thud::Arbiter const& arbiter) const
+    {
+        return std::find(handled.begin(),
+                   handled.end(),
+                   std::pair{ arbiter.body1, arbiter.body2 }) != handled.end();
+    }
+
+    /**
+     * @brief
+     * Take the next contact that matches a predicate and mark it as handled, or
+     * return a null pointer if there are none left
+     *
+     * Note: each call searches from the first contact, since an action can
+     * despawn a body and erase its contacts
+     */
+    template<typename Predicate>
+    thud::Arbiter const* take_contact(Predicate predicate)
+    {
+        auto const& arbiters = world->arbiters();
+        auto it = std::find_if(
+            arbiters.begin(), arbiters.end(), [&](auto const& arbiter) {
+                return predicate(arbiter) and not is_handled(arbiter);
+            });
+        if (it == arbiters.end())
+            return nullptr;
+        handled.push_back({ it->body1, it->body2 });
+        return &*it;
+    }
 
     static inline std::variant<std::monostate, Scenes...> current_scene;
 
@@ -125,8 +163,8 @@ struct Runtime
     PULSE2D_INLINE void init(float gravity_1, float gravity_2, int solver)
     {
         engine.emplace();
-        world.emplace(
-            pulse2d::graphics::math::Vec2{ gravity_1, gravity_2 }, solver);
+        world.emplace(pulse2d::graphics::math::Vec2{ gravity_1, gravity_2 },
+            thud::Settings{ solver });
         engine->init();
     }
 
@@ -174,7 +212,11 @@ struct Runtime
      * @scope: PULSE_ON_GAMESCENE
      * @return
      */
-    PULSE2D_INLINE void tick() { world->step(PULSE); }
+    PULSE2D_INLINE void tick()
+    {
+        handled.clear();
+        world->step(PULSE);
+    }
 
     /**
      * @brief
@@ -207,16 +249,16 @@ struct Runtime
      * @param text string to render
      * @param x screen x position in pixels
      * @param y screen y position in pixels (top of the first glyph row)
-     * @param color RGB565 value; use text_color(r, g, b) to pack from 8-bit
+     * @param rgb565 color value; use text_color(r, g, b) to pack from 8-bit
      * @param size integer scale multiplier, default 1
      */
     PULSE2D_INLINE void draw_text(std::string_view text,
         int x,
         int y,
-        uint16_t color,
+        uint16_t rgb565,
         float size = 1.0f)
     {
-        engine->renderer().draw_text(text, x, y, color, size);
+        engine->renderer().draw_text(text, x, y, rgb565, size);
     }
 
     /**
@@ -228,18 +270,18 @@ struct Runtime
      * @param text string to render
      * @param x screen x position in pixels
      * @param y screen y position in pixels
-     * @param color RGB565 color value
+     * @param rgb565 color value
      * @param font Font_Def descriptor pointing to the glyph table
      * @param size float scale multiplier, default 1.0
      */
     PULSE2D_INLINE void draw_text(std::string_view text,
         int x,
         int y,
-        uint16_t color,
+        uint16_t rgb565,
         const pulse2d::Renderer::Font_Def& font,
         float size = 1.0f)
     {
-        engine->renderer().draw_text(text, x, y, color, font, size);
+        engine->renderer().draw_text(text, x, y, rgb565, font, size);
     }
 
     /**
@@ -250,19 +292,19 @@ struct Runtime
      * @scope: PULSE_ON_GAMESCENE
      * @param text string to render
      * @param y screen y position in pixels (top of the first glyph row)
-     * @param color RGB565 value
+     * @param rgb565 color value
      * @param size scale multiplier, default 1.0
      */
     PULSE2D_INLINE void draw_text_centered(std::string_view text,
         int y,
-        uint16_t color,
+        uint16_t rgb565,
         float size = 1.0f)
     {
         const int x =
             (pulse2d::Renderer::k_screen_w -
                 static_cast<int>(text.size()) * static_cast<int>(6.0f * size)) /
             2;
-        engine->renderer().draw_text(text, x, y, color, size);
+        engine->renderer().draw_text(text, x, y, rgb565, size);
     }
 
     /**
@@ -273,13 +315,13 @@ struct Runtime
      * @scope: PULSE_ON_GAMESCENE
      * @param text string to render
      * @param y screen y position in pixels
-     * @param color RGB565 color value
+     * @param rgb565 color value
      * @param font Font_Def descriptor
      * @param size scale multiplier, default 1.0
      */
     PULSE2D_INLINE void draw_text_centered(std::string_view text,
         int y,
-        uint16_t color,
+        uint16_t rgb565,
         const pulse2d::Renderer::Font_Def& font,
         float size = 1.0f)
     {
@@ -288,7 +330,7 @@ struct Runtime
         const int x = (pulse2d::Renderer::k_screen_w -
                           static_cast<int>(text.size()) * advance) /
                       2;
-        engine->renderer().draw_text(text, x, y, color, font, size);
+        engine->renderer().draw_text(text, x, y, rgb565, font, size);
     }
 
     /**
@@ -606,7 +648,12 @@ struct Runtime
      * @scope: PULSE_ON_GAMESCENE
      * @return
      */
-    PULSE2D_INLINE bool objects_collided() { return !world->arbiters.empty(); }
+    PULSE2D_INLINE bool objects_collided()
+    {
+        return std::any_of(world->arbiters().begin(),
+            world->arbiters().end(),
+            [&](auto const& arbiter) { return not is_handled(arbiter); });
+    }
 
     /**
      * @brief
@@ -625,17 +672,12 @@ struct Runtime
         execute_scene([&](auto& scene) {
             pulse2d::graphics::Body* target = &scene.get_body(body_name);
 
-            for (auto it = world->arbiters.begin();
-                it != world->arbiters.end();) {
-                if (it->first.body1 == target or it->first.body2 == target) {
-                    if (it->first.body1 == target)
-                        std::forward<Func>(action)(it->first.body2);
-                    else
-                        std::forward<Func>(action)(it->first.body1);
-                    it = world->arbiters.erase(it);
-                } else {
-                    ++it;
-                }
+            while (auto const* arbiter = take_contact([&](auto const& a) {
+                return a.body1 == target or a.body2 == target;
+            })) {
+                auto* other =
+                    arbiter->body1 == target ? arbiter->body2 : arbiter->body1;
+                action(static_cast<graphics::Body*>(other));
             }
         });
     }
@@ -657,16 +699,12 @@ struct Runtime
         pulse2d::graphics::Body* target_body,
         Func&& action)
     {
-        for (auto it = world->arbiters.begin(); it != world->arbiters.end();) {
-            if (it->first.body1 == target_body) {
-                action(it->first.body2);
-                it = world->arbiters.erase(it);
-            } else if (it->first.body2 == target_body) {
-                action(it->first.body1);
-                it = world->arbiters.erase(it);
-            } else {
-                ++it;
-            }
+        while (auto const* arbiter = take_contact([&](auto const& a) {
+            return a.body1 == target_body or a.body2 == target_body;
+        })) {
+            auto* other =
+                arbiter->body1 == target_body ? arbiter->body2 : arbiter->body1;
+            action(static_cast<graphics::Body*>(other));
         }
     }
 
@@ -687,19 +725,11 @@ struct Runtime
         pulse2d::graphics::Body* target_b,
         Func&& action)
     {
-        for (auto it = world->arbiters.begin(); it != world->arbiters.end();) {
-            bool match_ab =
-                (it->first.body1 == target_a and it->first.body2 == target_b);
-            bool match_ba =
-                (it->first.body1 == target_b and it->first.body2 == target_a);
-
-            if (match_ab or match_ba) {
-                action();
-                it = world->arbiters.erase(it);
-            } else {
-                ++it;
-            }
-        }
+        while (take_contact([&](auto const& a) {
+            return (a.body1 == target_a and a.body2 == target_b) or
+                   (a.body1 == target_b and a.body2 == target_a);
+        }))
+            action();
     }
 
     ////////////////
@@ -1000,9 +1030,10 @@ struct Runtime
     PULSE2D_INLINE Runtime& set_static_body(const char* name,
         pulse2d::graphics::detail::Body_Descriptor desc)
     {
+        desc.mass = thud::k_immovable;
         execute_scene([&](auto& scene) {
             scene.set(name, desc);
-            world->add(&scene.get_body(name));
+            world->add(scene.get_body(name));
         });
         return *this;
     }
@@ -1023,8 +1054,7 @@ struct Runtime
             if (desc.mass == 0.0f)
                 desc.mass = 1.0f;
             scene.set(name, desc);
-            scene.get_body(name).set_motion();
-            world->add(&scene.get_body(name));
+            world->add(scene.get_body(name));
         });
         return *this;
     }
@@ -1043,8 +1073,7 @@ struct Runtime
     {
         execute_scene([&](auto& scene) {
             scene.set(name, desc);
-            scene.get_body(name).set_motion();
-            world->add(&scene.get_body(name));
+            world->add(scene.get_body(name));
         });
         return *this;
     }

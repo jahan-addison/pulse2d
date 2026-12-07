@@ -7,15 +7,12 @@
 
 #pragma once
 
-#include <pulse2d/audio.h>    // for Audio
-#include <pulse2d/display.h>  // for Display
-#include <pulse2d/renderer.h> // for Renderer
-#include <pulse2d/storage.h>  // for Storage
-#include <pulse2d/util.h>     // for utilities
-
-namespace pulse2d::graphics {
-class World;
-} // namespace pulse2d::graphics
+#include <pulse2d/audio.h>          // for Audio
+#include <pulse2d/display.h>        // for Display
+#include <pulse2d/graphics/world.h> // for World
+#include <pulse2d/renderer.h>       // for Renderer
+#include <pulse2d/storage.h>        // for Storage
+#include <pulse2d/util.h>           // for utilities
 
 namespace pulse2d {
 

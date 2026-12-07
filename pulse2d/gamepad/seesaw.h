@@ -222,12 +222,12 @@ inline void apply_arcade_movement(T& body,
     if (!vertical_only) {
         float target_vx = stick.x * max_speed;
         body.force.x +=
-            (target_vx - body.velocity.x) * responsiveness * body.mass;
+            (target_vx - body.velocity.x) * responsiveness * body.shape.mass();
     }
     if (!horizontal_only) {
         float target_vy = stick.y * max_speed;
         body.force.y +=
-            (target_vy - body.velocity.y) * responsiveness * body.mass;
+            (target_vy - body.velocity.y) * responsiveness * body.shape.mass();
     }
 }
 
@@ -245,12 +245,12 @@ inline void apply_inverted_arcade_movement(T& body,
     if (!vertical_only) {
         float target_vx = stick.x * -max_speed;
         body.force.x +=
-            (target_vx - body.velocity.x) * responsiveness * body.mass;
+            (target_vx - body.velocity.x) * responsiveness * body.shape.mass();
     }
     if (!horizontal_only) {
         float target_vy = stick.y * -max_speed;
         body.force.y +=
-            (target_vy - body.velocity.y) * responsiveness * body.mass;
+            (target_vy - body.velocity.y) * responsiveness * body.shape.mass();
     }
 }
 

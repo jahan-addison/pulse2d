@@ -75,9 +75,8 @@ void Renderer::add_sprite(Sprite const* sprite,
  */
 void Renderer::draw(graphics::World const& world)
 {
-    std::for_each(world.bodies.begin(),
-        world.bodies.end(),
-        [&, this](auto const* body) { this->draw_body(body); });
+    for (auto const* body : world.bodies())
+        draw_body(body);
 
     std::for_each(sprite_queue_.begin(),
         sprite_queue_.end(),
@@ -120,7 +119,7 @@ void Renderer::draw(graphics::World const& world)
 /**
  * @brief Rasterize a body's axis-aligned bounding box
  */
-void Renderer::draw_body(graphics::Body const* body)
+void Renderer::draw_body(thud::Body const* body)
 {
     if (!show_debug_rects)
         return;
@@ -131,9 +130,11 @@ void Renderer::draw_body(graphics::Body const* body)
     const int cy =
         k_center_y - static_cast<int>(body->position.y * k_pixels_per_unit);
 
-    // body->width holds full dimensions; use half-extents for centering
-    const int hw = static_cast<int>(body->width.x * k_pixels_per_unit * 0.5f);
-    const int hh = static_cast<int>(body->width.y * k_pixels_per_unit * 0.5f);
+    // the width holds full dimensions; use half-extents for centering
+    const int hw =
+        static_cast<int>(body->shape.width().x * k_pixels_per_unit * 0.5f);
+    const int hh =
+        static_cast<int>(body->shape.width().y * k_pixels_per_unit * 0.5f);
 
     fill_rect(cx - hw, cy - hh, 2 * hw, 2 * hh, 0xF800);
 }

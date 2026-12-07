@@ -118,7 +118,7 @@ TEST_CASE("renderer.cc: Renderer::render calls blit")
 TEST_CASE("renderer.cc: Renderer::add_sprite null pointer")
 {
     Renderer_Fixture f;
-    pulse2d::graphics::World world({ 0.0f, 0.0f }, 0);
+    pulse2d::graphics::World world({ 0.0f, 0.0f });
 
     f.renderer.clear();
     f.renderer.add_sprite(nullptr, 0, 0);
@@ -133,7 +133,7 @@ TEST_CASE("renderer.cc: Renderer::add_sprite null pointer")
 TEST_CASE("renderer.cc: Renderer::add_sprite axis-aligned visible pixel")
 {
     Renderer_Fixture f;
-    pulse2d::graphics::World world({ 0.0f, 0.0f }, 0);
+    pulse2d::graphics::World world({ 0.0f, 0.0f });
 
     // 2x2 sprite, top-left pixel is a visible red, rest are transparent
     constexpr uint16_t red = 0xF800;
@@ -153,7 +153,7 @@ TEST_CASE("renderer.cc: Renderer::add_sprite axis-aligned visible pixel")
 TEST_CASE("renderer.cc: Renderer::add_sprite axis-aligned transparent pixels")
 {
     Renderer_Fixture f;
-    pulse2d::graphics::World world({ 0.0f, 0.0f }, 0);
+    pulse2d::graphics::World world({ 0.0f, 0.0f });
 
     constexpr uint16_t red = 0xF800;
     constexpr uint16_t transparent = 0xF81F;
@@ -172,7 +172,7 @@ TEST_CASE("renderer.cc: Renderer::add_sprite axis-aligned transparent pixels")
 TEST_CASE("renderer.cc: Renderer::draw drains sprite queue")
 {
     Renderer_Fixture f;
-    pulse2d::graphics::World world({ 0.0f, 0.0f }, 0);
+    pulse2d::graphics::World world({ 0.0f, 0.0f });
 
     constexpr uint16_t red = 0xF800;
     constexpr uint16_t transparent = 0xF81F;
@@ -201,11 +201,14 @@ TEST_CASE("renderer.cc: Renderer::show_debug_rects default")
 TEST_CASE("renderer.cc: Renderer::show_debug_rects false")
 {
     Renderer_Fixture f;
-    pulse2d::graphics::World world({ 0.0f, -10.0f }, 10);
+    pulse2d::graphics::World world({ 0.0f, -10.0f });
 
     pulse2d::graphics::Body box;
-    box.set_motion({ 1.0f, 1.0f }, 1.0f); // centered at origin -> screen center
-    world.add(&box);
+    box.shape = {
+        { 1.0f, 1.0f },
+        1.0f
+    }; // centered at origin -> screen center
+    world.add(box);
 
     f.renderer.clear(0x0000);
     f.renderer.show_debug_rects = false;
@@ -222,12 +225,14 @@ TEST_CASE("renderer.cc: Renderer::show_debug_rects false")
 TEST_CASE("renderer.cc: Renderer::show_debug_rects true")
 {
     Renderer_Fixture f;
-    pulse2d::graphics::World world({ 0.0f, -10.0f }, 10);
+    pulse2d::graphics::World world({ 0.0f, -10.0f });
 
     pulse2d::graphics::Body box;
-    box.set_motion(
-        { 2.0f, 2.0f }, 1.0f); // large body at origin -> fills screen center
-    world.add(&box);
+    box.shape = {
+        { 2.0f, 2.0f },
+        1.0f
+    }; // large body at origin -> fills screen center
+    world.add(box);
 
     f.renderer.clear(0x0000);
     f.renderer.show_debug_rects = true;

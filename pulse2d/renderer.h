@@ -7,20 +7,16 @@
 
 #pragma once
 
-#include <cstddef>                 // for size_t
-#include <cstdint>                 // for int16_t, uint16_t
-#include <etl/vector.h>            // for vector
-#include <pulse2d/display.h>       // for frame_buffer_t, Display, height, width
-#include <pulse2d/graphics/math.h> // for Vec2
-#include <pulse2d/util.h>          // for PULSE2D_EXTMEM, PULSE2D_PRIVATE
-#include <string_view>             // for string_view (TextEntry)
+#include <cstddef>           // for size_t
+#include <cstdint>           // for int16_t, uint16_t
+#include <etl/vector.h>      // for vector
+#include <pulse2d/display.h> // for frame_buffer_t, Display, height, width
+#include <pulse2d/graphics/world.h> // for World, Body
+#include <pulse2d/util.h>           // for PULSE2D_EXTMEM, PULSE2D_PRIVATE
+#include <string_view>              // for string_view (TextEntry)
 
 namespace pulse2d {
 struct Sprite;
-namespace graphics {
-class Body;
-class World;
-}
 }
 
 namespace pulse2d {
@@ -183,7 +179,7 @@ class Renderer
     void draw(graphics::World const& world);
 
   private:
-    void draw_body(graphics::Body const* body);
+    void draw_body(thud::Body const* body);
     void draw_sprite(Sprite const* sprite,
         int16_t x,
         int16_t y,

@@ -73,11 +73,7 @@
 #define MAX_ANIMATION_DEFINITION 16
 #endif
 
-#ifndef MAX_CONTACT_POINTS
-#define MAX_CONTACT_POINTS 2
-#endif
-
-// Maximum simultaneous contact pairs in the arbiter map.
+// Maximum simultaneous contact pairs in the world.
 // For n active bodies the theoretical worst case is n*(n-1)/2 pairs; in
 // practice most pairs are not in contact at the same time. 64 handles the
 // default MAX_PHYSICS_BODIES=64 comfortably for typical sparse contact patterns

@@ -97,7 +97,8 @@ PULSE_SCENE_FN void on_start(pulse2d_scene_runtime<Scenes...>& game)
 
         .set_controlled_body("ship_object", {
             .position = { -4.0f, 0.0f },
-            .width    = { 0.5f,  0.5f }
+            .width    = { 0.5f,  0.5f },
+            .mass     = 1.0f
         })
         .set_dynamic_body("enemy_object", {
             .position = { 3.0f, 0.0f },
@@ -229,7 +230,7 @@ See [api.md](api.md) for the complete reference with detailed examples.
 
 ### Physics Engine
 
-A port of [box2d-lite](https://github.com/erincatto/box2d-lite) adapted for fixed-size allocation, single-precision float, and a two-stage AABB broad phase. See the [physics readme](pulse2d/graphics/readme.md) for details.
+Pulse2D uses [thud](https://github.com/jahan-addison/thud), my tiny 2D physics engine for microcontrollers, derived from [box2d-lite](https://github.com/erincatto/box2d-lite). See the [physics readme](pulse2d/graphics/readme.md) for bodies and sensors.
 
 ### State Machines
 
@@ -453,7 +454,7 @@ Host dependencies are fetched automatically via [CPM](https://github.com/cpm-cma
 
 - [`ETLCPP`](https://www.etlcpp.com/) - Embedded Template Library
 - [`boost/sml`](https://boost-ext.github.io/sml/) - State Machine Library
-- `box2d-lite` - Heavily modified port of [box2d-lite](https://github.com/erincatto/box2d-lite) for embedded devices
+- [`thud`](https://github.com/jahan-addison/thud) - My physics engine for microcontrollers
 - `doctest` - Test framework
 - `stb` - Image loading for the host storage backend
 

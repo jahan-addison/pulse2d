@@ -53,7 +53,8 @@ CORE := $(TEENSY_HW)/cores/teensy4
 LIBS := $(TEENSY_HW)/libraries
 OUT  := build-teensy
 
-ETL_INCLUDE ?= $(firstword $(shell find $(HOME)/.cache/CPM/etl -maxdepth 4 -name include -type d 2>/dev/null))
+ETL_INCLUDE  ?= $(firstword $(shell find $(HOME)/.cache/CPM/etl -maxdepth 4 -name include -type d 2>/dev/null))
+THUD_INCLUDE ?= $(patsubst %/thud/thud.h,%,$(firstword $(wildcard $(HOME)/.cache/CPM/thud/*/thud/thud.h)))
 
 #####################################################
 #  @brief pulse2d root and game entry point
@@ -120,7 +121,7 @@ SYS_INC :=                    \
   -isystem$(LIBS)/SerialFlash  \
   -isystem$(LIBS)/Wire
 
-PROJ_INC := -I$(PULSE2D_ROOT) -I$(PULSE2D_ROOT)/external -I$(ETL_INCLUDE)
+PROJ_INC := -I$(PULSE2D_ROOT) -I$(PULSE2D_ROOT)/external -I$(ETL_INCLUDE) -I$(THUD_INCLUDE)
 INC      := $(SYS_INC) $(PROJ_INC) $(GAME_INC)
 
 CXXFLAGS     := $(MCU) -O2 -Wall -Wextra -Wshadow -Wdouble-promotion -Wconversion \
@@ -208,6 +209,10 @@ _check_deps:
 ifeq ($(ETL_INCLUDE),)
 	$(error ETL_INCLUDE is not set. Run 'cmake -B build' to populate it, \
 	  or pass ETL_INCLUDE=/path/to/etl/include on the command line.)
+endif
+ifeq ($(THUD_INCLUDE),)
+	$(error THUD_INCLUDE is not set. Run 'cmake -B build' to populate it, \
+	  or pass THUD_INCLUDE=/path/to/thud on the command line.)
 endif
 
 #####################################################

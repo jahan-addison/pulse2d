@@ -31,7 +31,8 @@
  *       my_game.set_sprite("ship", "ship.bin", 48, 48);
  *       my_game.set_controlled_body("ship", {
  *          .position = { 0.0f, 0.0f },
- *          .width    = { 1.0f, 1.0f } });
+ *          .width    = { 1.0f, 1.0f },
+ *          .mass     = 1.0f });
  *   }
  *
  *   PULSE_ON_GAMESCENE(Level_One) {

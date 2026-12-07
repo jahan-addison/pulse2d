@@ -438,7 +438,8 @@ PULSE_SCENE_FN void on_start(pulse2d_scene_runtime<Scenes...>& game)
         .set_sprite("player_sprite", "player.bin")
         .set_controlled_body("player", {
             .position = { 0.0f, 0.0f },
-            .width    = { 0.5f, 0.5f }
+            .width    = { 0.5f, 0.5f },
+            .mass     = 1.0f
         })
         .set_static_body("floor", {
             .position = { 0.0f, -5.0f },
@@ -951,13 +952,13 @@ All three take a `Body_Descriptor`:
     .velocity = { vx, vy },    // Vec2: initial velocity
     .force    = { fx, fy },    // Vec2: accumulated force
     .width    = { w, h },      // Vec2: full width and height
-    .mass     = 1.0f,          // float: omit or 0.0f on controlled bodies defaults to 1.0f
+    .mass     = 1.0f,          // float: mass in kg, immovable if omitted
     .friction = 0.2f,          // float: coefficient of friction
     .rotation = 0.0f           // float: rotation in radians
 }
 ```
 
-Static bodies are infinite mass by design (no `set_motion` applied). Controlled bodies call `set_motion()` automatically and default `mass` to `1.0f` if unspecified or zero - this allows them to collide correctly against static walls.
+Static bodies are always immovable, and ignore `mass`. Controlled and dynamic bodies need a `mass` to move. A `mass` of `0.0f` on a controlled body becomes `1.0f`.
 
 ---
 
@@ -991,22 +992,15 @@ my_game
 my_game.set_controlled_body("name", Body_Descriptor{});
 ```
 
-Allocates a body for player or externally driven objects. `set_motion()` is called automatically so the body has a finite mass and responds correctly to static wall collisions. If `mass` is unspecified or zero it defaults to `1.0f`. Move it by setting velocity directly via the gamepad control profiles.
+Allocates a body for player or externally driven objects. Set a `mass` so the body can move and collide with static walls. A `mass` of `0.0f` becomes `1.0f`, and a body without a `mass` is immovable. Move it with the gamepad control profiles.
 
 **Scope:** `PULSE_ON_GAMESCENE_START`
 
 ```cpp
 my_game.set_controlled_body("ship", {
     .position = { -4.0f, 0.0f },
-    .width    = { 1.0f, 1.0f }
-    // mass defaults to 1.0f
-});
-
-// explicit mass:
-my_game.set_controlled_body("ship", {
-    .position = { -4.0f, 0.0f },
     .width    = { 1.0f, 1.0f },
-    .mass     = 2.0f
+    .mass     = 1.0f
 });
 ```
 
@@ -1542,7 +1536,7 @@ my_game.render_pool("bullets", [&](pulse2d_body* bullet) {
 
 ### Collision
 
-Collision detection is driven by the physics world's arbiter map. All three methods work on the arbiter map populated after `my_game.tick()`.
+Collision detection is driven by the contacts of the physics world, which are updated by `my_game.tick()`. Each contact is passed to an action once per tick, and an action can despawn bodies.
 
 ---
 
@@ -2164,7 +2158,8 @@ PULSE_SCENE_FN void on_start(pulse2d_scene_runtime<Scenes...>& game)
         })
         .set_controlled_body("ship_object", {
             .position = { -4.0f, 0.0f },
-            .width    = { 0.5f,  0.5f }
+            .width    = { 0.5f,  0.5f },
+            .mass     = 1.0f
         })
         .set_dynamic_body("enemy_object", {
             .position = { 3.0f, 0.0f },
@@ -2273,5 +2268,6 @@ PULSE_ON_GAMELOOP()
 
 ## See Also
 
-- [Physics README](https://github.com/jahan-addison/pulse2d/blob/master/pulse2d/graphics/readme.md) - Physics engine, bodies, sensors
+- [thud](https://github.com/jahan-addison/thud) - Physics engine
+- [Physics README](https://github.com/jahan-addison/pulse2d/blob/master/pulse2d/graphics/readme.md) - Bodies, sensors
 - [Blog series](https://jahans.blog/tag/pulse2d/) - Embedded development blog

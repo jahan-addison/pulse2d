@@ -62,18 +62,16 @@ PULSE_DEFINE_SCENE(Level_One, 7, 12);
 
 ## Physics bodies
 
-### Zero-width bodies
+### Inactive bodies
 
-Never create a body with `width = {0, 0}`. `set_dynamic_body` calls `Body::Set(width, mass)`, which computes the moment of inertia as `I = mass * (w² + h²) / 12`. With zero width, `I = 0` and `inv_i = 1 / 0` - infinity or NaN depending on the FPU. The physics solver propagates that into every subsequent integration step for that body. Later calling `set_width` on the body does not patch `I` or `inv_i`, so the corruption is permanent for the lifetime of that body.
-
-If you need a body to start inactive, spawn it off-screen with its real dimensions and zero velocity instead:
+If you need a body to start inactive, spawn it off-screen with zero velocity:
 
 ```cpp
 asterisk.set_dynamic_body("enemy",
     {
         .position = { 20.0f, 0.0f }, // off-screen
         .velocity = { 0.0f,  0.0f },
-        .width    = pixels_to_units(32.0f, 32.0f), // real width from the start
+        .width    = pixels_to_units(32.0f, 32.0f),
         .mass = 1.0f,
         .is_sensor = true
 });
@@ -256,7 +254,7 @@ Targets the SGTL5000 codec over I2S. Three independent `AudioPlayMemory` channel
 
 ## Physics
 
-See the [physics readme](pulse2d/graphics/readme.md).
+The physics engine is [thud](https://github.com/jahan-addison/thud). See the [physics readme](pulse2d/graphics/readme.md).
 
 ## Renderer
 
