@@ -7,22 +7,22 @@
 
 #pragma once
 
+#include <mote/mote.h>      // for World, Arbiter, Joint
 #include <pulse2d/config.h> // for MAX_PHYSICS_BODIES, ...
-#include <thud/thud.h>      // for World, Arbiter, Joint
 
 /****************************************************************************
  * World
  *
- * thud's world, sized by the limits in config.h. See:
- * https://github.com/jahan-addison/thud
+ * Mote's world, sized by the limits in config.h. See:
+ * https://github.com/jahan-addison/mote
  *
  ****************************************************************************/
 
 namespace pulse2d::graphics {
 
 using World =
-    thud::World<MAX_PHYSICS_BODIES, MAX_PHYSICS_JOINTS, MAX_ARBITER_PAIRS>;
-using Arbiter = thud::Arbiter;
-using Joint = thud::Joint;
+    mote::World<MAX_PHYSICS_BODIES, MAX_PHYSICS_JOINTS, MAX_ARBITER_PAIRS>;
+using Arbiter = mote::Arbiter;
+using Joint = mote::Joint;
 
 } // namespace pulse2d::graphics

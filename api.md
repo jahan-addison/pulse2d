@@ -2268,6 +2268,6 @@ PULSE_ON_GAMELOOP()
 
 ## See Also
 
-- [thud](https://github.com/jahan-addison/thud) - Physics engine
+- [Mote](https://github.com/jahan-addison/mote) - Physics engine
 - [Physics README](https://github.com/jahan-addison/pulse2d/blob/master/pulse2d/graphics/readme.md) - Bodies, sensors
 - [Blog series](https://jahans.blog/tag/pulse2d/) - Embedded development blog

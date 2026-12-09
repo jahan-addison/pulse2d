@@ -1,6 +1,6 @@
 # Physics Engine
 
-Pulse2D uses [thud](https://github.com/jahan-addison/thud), my tiny 2D physics engine for microcontrollers, derived from [box2d-lite](https://github.com/erincatto/box2d-lite). Its [README](https://github.com/jahan-addison/thud#readme) covers the world, joints, and the solver.
+Pulse2D uses [Mote](https://github.com/jahan-addison/mote), my tiny 2D physics engine for microcontrollers, derived from [box2d-lite](https://github.com/erincatto/box2d-lite). Its [README](https://github.com/jahan-addison/mote#readme) covers the world, joints, and the solver.
 
 Most games only need the [Core API](https://github.com/jahan-addison/pulse2d/blob/master/api.md), which creates the world and steps it with `my_game.tick()`.
 

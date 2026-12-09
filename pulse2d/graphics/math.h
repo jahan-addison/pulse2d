@@ -12,20 +12,20 @@
 #endif
 
 #include <cstdint>        // for uint32_t, uint64_t
+#include <mote/math.h>    // for Vec2, Mat22
 #include <pulse2d/util.h> // for PULSE2D_INLINE
 #include <stdlib.h>       // for arc4random, rand
-#include <thud/math.h>    // for Vec2, Mat22
 
 /****************************************************************************
  * Math
  *
- * thud's math, with random number generators for the Teensy 4.1 and the host.
+ * Mote's math, with random number generators for the Teensy 4.1 and the host.
  *
  ****************************************************************************/
 
 namespace pulse2d::graphics::math {
 
-using namespace thud;
+using namespace mote;
 
 // random number in range [-1,1]
 inline float random()

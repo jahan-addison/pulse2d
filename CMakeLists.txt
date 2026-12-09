@@ -43,7 +43,7 @@ else()
 endif()
 
 cpmaddpackage("gh:ETLCPP/etl#20.47.1")
-cpmaddpackage("gh:jahan-addison/thud@0.1.0")
+cpmaddpackage("gh:jahan-addison/mote@0.2.0")
 cpmaddpackage("gh:boost-ext/sml#v1.2.0")
 
 if(NOT CMAKE_CROSSCOMPILING)
@@ -157,7 +157,7 @@ target_include_directories(
   libpulse2d PUBLIC $<BUILD_INTERFACE:${${PROJECT_NAME}_SOURCE_DIR}>
                     $<INSTALL_INTERFACE:${PROJECT_NAME}-${PROJECT_VERSION}>)
 
-target_link_libraries(libpulse2d PUBLIC etl thud::thud)
+target_link_libraries(libpulse2d PUBLIC etl mote::mote)
 
 if(stb_ADDED)
   target_include_directories(libpulse2d PRIVATE "${stb_SOURCE_DIR}")

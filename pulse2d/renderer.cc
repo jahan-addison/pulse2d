@@ -119,7 +119,7 @@ void Renderer::draw(graphics::World const& world)
 /**
  * @brief Rasterize a body's axis-aligned bounding box
  */
-void Renderer::draw_body(thud::Body const* body)
+void Renderer::draw_body(mote::Body const* body)
 {
     if (!show_debug_rects)
         return;

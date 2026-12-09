@@ -254,7 +254,7 @@ Targets the SGTL5000 codec over I2S. Three independent `AudioPlayMemory` channel
 
 ## Physics
 
-The physics engine is [thud](https://github.com/jahan-addison/thud). See the [physics readme](pulse2d/graphics/readme.md).
+The physics engine is [Mote](https://github.com/jahan-addison/mote). See the [physics readme](pulse2d/graphics/readme.md).
 
 ## Renderer
 

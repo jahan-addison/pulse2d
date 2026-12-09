@@ -100,13 +100,13 @@ struct Runtime
     pulse2d::Static_Inplace_T<pulse2d::graphics::World> world;
 
     // contacts already passed to a collision action this tick
-    etl::vector<std::pair<thud::Body*, thud::Body*>, MAX_ARBITER_PAIRS> handled;
+    etl::vector<std::pair<mote::Body*, mote::Body*>, MAX_ARBITER_PAIRS> handled;
 
     /**
      * @brief
      * Check if a contact was already passed to a collision action this tick
      */
-    bool is_handled(thud::Arbiter const& arbiter) const
+    bool is_handled(mote::Arbiter const& arbiter) const
     {
         return std::find(handled.begin(),
                    handled.end(),
@@ -122,7 +122,7 @@ struct Runtime
      * despawn a body and erase its contacts
      */
     template<typename Predicate>
-    thud::Arbiter const* take_contact(Predicate predicate)
+    mote::Arbiter const* take_contact(Predicate predicate)
     {
         auto const& arbiters = world->arbiters();
         auto it = std::find_if(
@@ -164,7 +164,7 @@ struct Runtime
     {
         engine.emplace();
         world.emplace(pulse2d::graphics::math::Vec2{ gravity_1, gravity_2 },
-            thud::Settings{ solver });
+            mote::Settings{ solver });
         engine->init();
     }
 
@@ -1030,7 +1030,7 @@ struct Runtime
     PULSE2D_INLINE Runtime& set_static_body(const char* name,
         pulse2d::graphics::detail::Body_Descriptor desc)
     {
-        desc.mass = thud::k_immovable;
+        desc.mass = mote::k_immovable;
         execute_scene([&](auto& scene) {
             scene.set(name, desc);
             world->add(scene.get_body(name));

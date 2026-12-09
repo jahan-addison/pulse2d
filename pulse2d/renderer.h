@@ -179,7 +179,7 @@ class Renderer
     void draw(graphics::World const& world);
 
   private:
-    void draw_body(thud::Body const* body);
+    void draw_body(mote::Body const* body);
     void draw_sprite(Sprite const* sprite,
         int16_t x,
         int16_t y,

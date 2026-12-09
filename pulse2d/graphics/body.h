@@ -8,12 +8,12 @@
 #pragma once
 
 #include "math.h"      // for Vec2
-#include <thud/body.h> // for Body, k_immovable
+#include <mote/body.h> // for Body, k_immovable
 
 /****************************************************************************
  * Body
  *
- * A thud body with a descriptor and setters, for the scene and game API.
+ * A Mote body with a descriptor and setters, for the scene and game API.
  *
  *  Example:
  *
@@ -48,7 +48,7 @@ struct Body_Descriptor
     float torque = 0.0f;
     math::Vec2 width = { 1.0f, 1.0f };
     float friction = 0.2f;
-    float mass = thud::k_immovable;
+    float mass = mote::k_immovable;
     bool is_sensor = false;
 };
 
@@ -58,9 +58,9 @@ struct Body_Descriptor
  * @brief
  * Rigid box with the descriptor pattern
  */
-struct Body : thud::Body
+struct Body : mote::Body
 {
-    using thud::Body::Body;
+    using mote::Body::Body;
 
     /**
      * @brief
