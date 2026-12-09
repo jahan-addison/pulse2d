@@ -1,3 +1,10 @@
+## [1.1.6] - 2026-12-09
+
+- chore: update CHANGELOG.md for v1.1.5
+
+- build: physics engine from thud -> mote v0.2.0, documentation
+- refactor: physics engine from pulse2d/graphics -> thud, despawn fixed in collision actions, documentation
+- Merge pull request #7 from jahan-addison/chore/changelog-v1.1.5
 ## [1.1.5] - 2026-12-02
 
 - fix: cmake-scripts to 24.04.1C
